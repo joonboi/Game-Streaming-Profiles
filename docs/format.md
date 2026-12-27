@@ -12,7 +12,7 @@ ISO, BIN/CUE, CHD, RVZ and all other formats, so one profile fits all the copies
 has its own layout. A revision has its own layout when its files moved. Two printings with the same files share one.
 [identification.md](identification.md) tells how to calculate the layout ID.
 
-The source repository keeps one file for each layout:
+The repository keeps one file for each layout:
 
 ```
 profiles/<platform>/<layout id>.json
@@ -47,8 +47,8 @@ the `next` list at the end only show the shape:
 }
 ```
 
-The launch reads 123 units of 64 KiB (7.7 MiB) in 15 runs. The file of this game in `profiles/` has no title, no
-references and no load, and it is 443 bytes.
+The launch reads 123 units of 64 KiB (7.7 MiB) in 15 runs. Without the title, the references and the load, the file of
+this game is 443 bytes.
 
 ## Fields
 
@@ -56,7 +56,7 @@ references and no load, and it is 443 bytes.
 |---|---|---|
 | `format` | yes | `1`. A reader ignores files with a higher number. Fields that come later are optional, and a reader ignores fields that it does not know |
 | `layout` | yes | The GSP layout ID, 24 lowercase hex digits. It is also the file name |
-| `game.platform` | yes | A GSP platform folder from `platforms.json` (psx, ps2, psp, ps3, saturn, dreamcast, gc, wii, wiiu, switch, n3ds, xbox, xbox360, ...). [platforms.md](platforms.md) gives the reasons for the list |
+| `game.platform` | yes | A GSP platform folder (psx, ps2, psp, ps3, saturn, dreamcast, gc, wii, wiiu, switch, n3ds, xbox, xbox360, ...). [platforms.md](platforms.md) gives the list and the reasons for it |
 | `game.serial` | no | The ID that is in the game: the PlayStation serial, the GameCube/Wii game ID, the Saturn or Dreamcast product number, the Xbox title ID, the Switch title ID |
 | `game.version`, `game.disc` | no | The version or revision from the header of the game, and the disc number |
 | `game.region` | no | The region of this release, from the DAT or from the header |
@@ -215,7 +215,7 @@ The other 4 games give no result. Disaster: Day of Crisis and Ghostbusters read 
 between the languages. They probably stopped at a screen before the game reads language data. Everyone Sing and Go
 West! A Lucky Luke Adventure did not agree with themselves (shared 0.72 to 0.92). The Spanish runs of Toy Story 3 and
 Donkey Kong Country Returns read a different amount of data than the English runs (25.4 and 47.4 MiB, against 43.6
-and 41.8 MiB), so they are not in the table. `profilers/compare_runs.py` makes the comparison.
+and 41.8 MiB), so they are not in the table.
 
 The region stays in the layout, because two regions have different files. The language cannot be in the layout,
 because all languages of a release are on the same disc. GSP thus keeps the different launches of a layout in one
@@ -240,7 +240,7 @@ How an app uses variants:
    English data that another language did not read was 0.2 to 6.5 MiB for each launch. The app gets only part of it
    before the first read of the other language.
 
-How the merge makes variants (`tools/gsp/profile.py`, `combine`):
+How the merge makes variants:
 
 1. A session goes into the variant whose launch agrees best with its launch (0.95 or more).
 2. A session that agrees with no variant waits in the upload store. When a session from a second source agrees with
@@ -287,8 +287,9 @@ their checks never go into a bucket.
 
 ## Size
 
-The 245 PC launch profiles of 2026-12-26 are 48.7 KB of buckets, and 55.3 KB with the index. At the median, a file in
-`profiles/` is 491 bytes for PS1, 473 for Saturn, 588 for PSP, 646 for Wii and 694 for GameCube.
+The 245 PC launch profiles of 2026-12-26 ([results-2026-12-26.md](results-2026-12-26.md)) are 48.7 KB of buckets, and
+55.3 KB with the index. At the median, one profile file is 491 bytes for PS1, 473 for Saturn, 588 for PSP, 646 for Wii
+and 694 for GameCube.
 
 An estimate for all games: one launch order for each of the 89,139 files in the No-Intro and Redump DATs is 42 to 95
 MB. The estimate is for a packed binary format, and plain JSON with gzip is 18% to 60% larger. Three platforms are
@@ -306,4 +307,4 @@ half of the total. One bucket is a few kilobytes.
   makes them half the size.
 - `next` is new, for loads that follow each other. It has no times. Load IDs have 6 hex digits.
 - `variant` is new, for launches that read other data, for example in another language. A profile has one launch for
-  each variant. Version 1 is not frozen yet, so the version 1 schema and checker accept variants from the start.
+  each variant. Version 1 is not frozen yet, so it includes variants from the start.

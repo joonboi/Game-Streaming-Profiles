@@ -11,15 +11,15 @@ Most cartridge platforms fail the first condition. Most computers fail the secon
 
 ## Folder names
 
-Each GSP platform has one folder in `profiles/`. The folder name is the ES-DE system name. Regional ES-DE folders use the folder of their platform. For example, `megacd` and `megacdjp` use `segacd`. The region of a disc is in its profile. When ES-DE has no system for a platform, the folder is the RomM folder name without hyphens, for example `switch2`. The profile schema allows only lowercase letters and digits.
+This proposal gives each GSP platform one folder in `profiles/`. The folder name is the ES-DE system name. Regional ES-DE folders use the folder of their platform. For example, `megacd` and `megacdjp` use `segacd`. The region of a disc is in its profile. When ES-DE has no system for a platform, the folder is the RomM folder name without hyphens, for example `switch2`. The proposed schema allows only lowercase letters and digits in a folder name.
 
-`platforms.json` gives the RomM and ES-DE folders of each GSP platform. An app uses it to find the GSP folder of a game from the RomM platform of the game. `tools/platforms.py` writes this page and `platforms.json` from the RomM platform table. The script stops when RomM adds a platform that is in no list.
+A file `platforms.json` next to `profiles/` can give the RomM and ES-DE folders of each GSP platform. An app then finds the GSP folder of a game from the RomM platform of the game. A script can write this page and that file from the RomM platform table, and stop when RomM adds a platform that is in no list.
 
 Measured size: The median and the largest game in two libraries, December 2026. A blank means the libraries have no games for it.
 
 ## Profiled platforms (23)
 
-| Platform | GSP folder | RomM folders | Other ES-DE folders | Media | Measured size | State |
+| Platform | GSP folder | RomM folders | Other ES-DE folders | Media | Measured size | Work so far |
 |---|---|---|---|---|---|---|
 | PlayStation | `psx` | `psx` |  | CD, up to 700 MB | 274 MB / 2.3 GB | 120 launch profiles |
 | PlayStation 2 | `ps2` | `ps2` |  | DVD, up to 8.5 GB, or CD | 1.1 GB / 7.1 GB | 2 launch profiles. The profiler is slow |
@@ -617,7 +617,7 @@ No emulator runs the games, or the platform has no released games, or it is not 
 
 ## Folder structure
 
-The GSP repository starts with an empty folder for each profiled platform:
+The proposal is to start the GSP repository with an empty folder for each profiled platform:
 
 ```
 profiles/

@@ -20,14 +20,14 @@ their library adds profiles for the games that nobody recorded yet.
 
 ### 1. Read the library
 
-The user gives one folder. The collector looks at its subfolders and finds the platform of each subfolder from
-`platforms.json`, which has the ES-DE and RomM folder names of each GSP platform. It ignores folders of platforms that
-get no profiles ([platforms.md](platforms.md)). A `--map name=platform` option covers other folder names.
+The user gives one folder. The collector looks at its subfolders and finds the platform of each subfolder from the GSP
+platform list, which has the ES-DE and RomM folder names of each GSP platform. It ignores folders of platforms that get
+no profiles ([platforms.md](platforms.md)). A `--map name=platform` option covers other folder names.
 
 ### 2. Identify each game
 
 The collector calculates the layout ID of each game, as [identification.md](identification.md) defines it. It reads only
-the file system tables, as `profilers/survey.py` does. It reads ISO, BIN/CUE, GDI, CHD, CSO, RVZ, WIA, GCZ, XISO and
+the file system tables, as the survey of 2026-12-26 did. It reads ISO, BIN/CUE, GDI, CHD, CSO, RVZ, WIA, GCZ, XISO and
 WUA. Identification needs no keys: the file table of an NSP or XCI is not encrypted. To record a Switch game, Eden
 needs the console keys of the user. The user gives a key file, which stays on the user's machine. The collector never
 includes keys.
@@ -52,12 +52,12 @@ game runs until two runs agree (95% or more, [format.md](format.md)), or until f
 pushed from time to time.
 
 A run has a fixed length in game time, so that the runs of two contributors are comparable on PCs of different speeds.
-The current profilers do not all do this:
+The profilers of 2026-12-26 do not all do this:
 
 | Profiler | Run length now |
 |---|---|
-| libretro (`discs.py`) | 120 seconds of game time (PS2: 180) |
-| Dolphin (`nintendo.py`) | 45 seconds of real time at full speed. That was 168 to 232 seconds of game time at the median, and it depends on the PC |
+| libretro | 120 seconds of game time (PS2: 180) |
+| Dolphin | 45 seconds of real time at full speed. That was 168 to 232 seconds of game time at the median, and it depends on the PC |
 | Eden (December Switch recordings) | Up to 150 seconds of real time |
 
 The collector counts game time in frames for each emulator, also for Dolphin and Eden.
@@ -82,11 +82,11 @@ as the GSP CI. It then gives the user two paths:
 
 ## Emulators
 
-The collector has a small libretro frontend, a Rust version of `profilers/play.cpp`. GSP keeps a manifest
-(`cores.json`) with the core version and the SHA-256 of each core for each platform and system. The collector refuses a
-file with a different hash. With the same core versions, the runs of different people are comparable. The nightly
-builds of the libretro buildbot change when they are built again, so the manifest names versioned builds, or builds
-that GSP keeps in its own releases.
+The collector has a small libretro frontend, a Rust version of the C++ frontend that the profilers use now. GSP keeps a
+manifest (`cores.json`) with the core version and the SHA-256 of each core for each platform and system. The collector
+refuses a file with a different hash. With the same core versions, the runs of different people are comparable. The
+nightly builds of the libretro buildbot change when they are built again, so the manifest names versioned builds, or
+builds that GSP keeps in its own releases.
 
 | Platform | Emulator |
 |---|---|
@@ -112,7 +112,7 @@ that GSP keeps in its own releases.
 There are three methods:
 
 - In-process capture (Linux). The frontend catches the `read` and `mmap` calls of the core for the game file. This is
-  what `play.cpp` does now, and it works with each core.
+  what the current frontend does, and it works with each core.
 - The libretro VFS interface (all systems). The frontend gives the core its file functions. A core that uses this
   interface for the game image sends each read through the frontend, on Linux, Windows and macOS. Each core must be
   examined to find if it uses the interface for its disc reads.
@@ -130,7 +130,7 @@ Dolphin read log.
 ## BIOS, firmware and keys
 
 The collector never downloads a BIOS, firmware, keys or games. The user gives a BIOS folder, and the collector finds the
-files by MD5, as `profilers/discs.py` does for PS1, Saturn and Dreamcast. PS1, PS2, Saturn, Dreamcast, Sega CD, PC Engine
+files by MD5, as the current profilers do for PS1, Saturn and Dreamcast. PS1, PS2, Saturn, Dreamcast, Sega CD, PC Engine
 CD, 3DO, Neo Geo CD, CD-i, PC-FX, CD32 and CDTV games need a BIOS. For PS1 and Dreamcast, a real BIOS gives the correct
 reads, and a built-in replacement BIOS can read other data. If a BIOS is missing, the collector does not record that
 platform, and it tells the user why.
@@ -165,9 +165,9 @@ wrong profile costs bandwidth only: it cannot cause damage to the data of a play
 
 - One program for Linux, Windows and macOS, without Python.
 - The layout ID must be the same in each implementation. One Rust library can calculate it for the collector and for the
-  apps, through a C interface (Android through the NDK). The test vectors in `tools/tests/vectors/` are small images
-  with their layout IDs, one for each disc reader. The Python reference checks them in CI now, and the Rust library and
-  the apps can check the same files.
+  apps, through a C interface (Android through the NDK). The test vectors ([identification.md](identification.md)) are
+  small images with their layout IDs, one for each disc reader. The Python tools check them in CI, and the Rust library
+  and the apps can check the same files.
 - Existing crates read CHD (`chd`) and the GameCube and Wii formats (`nod`).
 
 ## Commands

@@ -59,9 +59,9 @@ A CD game kept as a 2,048-byte ISO uses the positions of its BIN, and it gets th
 CD. A PS2 ISO is a DVD when it has the UDF descriptors (NSR02 or NSR03 in sectors 17 to 31), and a CD when it does not.
 On 2026-12-26, all 24 PS2 DVD images of a random sample had them, and their IDs did not change.
 
-The reference code reads these images from ISO, BIN/CUE, GDI and CHD, and does not unpack them. `tools/gsp/media/chd.py`
-decodes only the hunks that it needs. The code changes positions in the image into positions in the stored file. RVZ
-is next. Its header keeps the game ID uncompressed, but the file table is in compressed groups.
+The proposed tools read these images from ISO, BIN/CUE, GDI and CHD, and do not unpack them. For a CHD, they decode
+only the hunks that they need, and they change positions in the image into positions in the stored file. RVZ needs
+more work: its header keeps the game ID uncompressed, but the file table is in compressed groups.
 
 ### Dreamcast: GDI and CUE copies differ
 
@@ -73,8 +73,8 @@ their positions after the first gap differ. Data reads are in track 3, where the
 A proposal for the fix: for GD-ROMs, count positions by sector address (2,352 bytes for each sector from sector 0), and
 hash the start sector of each track in place of its length. A GDI lists the start sectors. For a Redump CUE, they follow
 from the track files: the single-density area starts at sector 0, and the high-density area at sector 45,000 (the CUE
-marks it with `REM HIGH-DENSITY AREA`). Both copies then give one ID and the same positions. The 8 Dreamcast profiles use GDI positions until GSP
-decides this.
+marks it with `REM HIGH-DENSITY AREA`). Both copies then give one ID and the same positions. The 8 Dreamcast profiles
+of 2026-12-26 use GDI positions until GSP decides this.
 
 ## How to calculate the layout ID
 
@@ -120,8 +120,9 @@ Some platforms hash structures in place of the file list. Then each structure is
 | 3DS | The title ID and version, and the hashes of the contents that the container keeps | Not written yet |
 | Cartridges (No-Intro platforms) | The SHA-1 of the ROM without a header. The ROM is small enough to hash in full | The full ROM |
 
-`tools/tests/vectors/` has a small image for each disc reader, with the IDs that the reference code gives. Another
-implementation, for example the Rust library, must give the same IDs for them.
+GSP can publish test vectors: a small image for each disc reader, with the layout ID that it must give. Another
+implementation, for example the Rust library in [collector.md](collector.md), must give the same IDs for them. Twelve
+images are ready, and they can come with the tools.
 
 The serial alone is not sufficient. One serial can cover more than one revision, and the same game in other
 languages, each with its own layout. The layout alone is not sufficient for people. Thus profiles have both.
@@ -153,8 +154,8 @@ revisions, updates, DLC and multi-file games". This proposal covers them as foll
   same profile (`kind: "file"`, with an `id` or a `path`). An app uses the reads of the parts that it has. For Switch,
   the NCAs of an update are parts with their NCA IDs. For Wii U, the files of the update title are parts with their
   paths. A launch with an update that reads other data becomes a variant ([format.md](format.md)).
-- Games with more than one disc get one profile for each disc, because each disc has its own layout. The draft for the
-  format asks if a link between the discs of one game is necessary.
+- Games with more than one disc get one profile for each disc, because each disc has its own layout. It is an open
+  question if GSP also needs a link between the discs of one game.
 - Games with more than one file in one image (CUE with one BIN for each track, GDI) count in the full image, in the
   order of the tracks.
 
@@ -190,7 +191,7 @@ The references add:
 
 ## Results on real libraries
 
-On 2026-12-26, `profilers/survey.py` examined two libraries, one of them over ssh with no copies. It read only the file
+On 2026-12-26, a survey script examined two libraries, one of them over ssh with no copies. It read only the file
 system tables, in 1 MiB requests. Each platform counts in the library that has more of its games. "Distinct" counts
 different layout IDs. "Redump" counts the files with a CHD header SHA-1 that is in the Redump DAT, and the serials that
 are in it.

@@ -1,9 +1,9 @@
 # Automatic uploads of profiles at no cost (proposal)
 
-joonboi wants contributions to come from normal play, in RomM-On-Demand and in all apps that use it. Manual
-submissions must also be possible. This document examines how to get those uploads into the repository, with no server
-that somebody pays for or operates. joonboi said that he will add the submission side to the engine. The Worker and the
-workflow here are one option for him to use, change or refuse.
+joonboi wants contributions to come from normal play, in RomM-On-Demand and in all apps that use it. Manual submissions
+must also be possible. This document examines how to get those uploads into the repository, with no server that somebody
+pays for or operates. joonboi plans to add the submission side to the engine. The Worker and the workflow here are one
+option for joonboi to use, change or refuse.
 
 ## The steps
 
@@ -38,8 +38,8 @@ through the Cloudflare API, merges the uploads and opens a pull request. The usu
 - Cost: the free plan allows 100,000 Worker requests each day. For D1, it allows 100,000 written rows and 5 million read
   rows each day, and 5 GB of storage. A free account has no card. When it goes above a limit, requests fail until the
   next day, and Cloudflare sends no bill. Apps keep an upload that failed and try again later.
-- Work: one Cloudflare account and a GitHub App for the pull requests. The secrets are in a GitHub environment that
-  only the intake workflow can use ([ci.md](ci.md) has the steps). The Worker is 121 lines.
+- Work: one new Cloudflare account and a GitHub App for the pull requests. The secrets are in a GitHub environment that
+  only the intake workflow can use ([ci.md](ci.md) has the steps). The working version of the Worker is 121 lines.
 - Problem: Cloudflare sees the IP address of each upload. The Worker must not keep it, and the privacy notice must say
   so. If GSP grows past the free plan, the paid plan starts at $5 each month.
 - Token scope: Cloudflare gives D1 permissions for the full account. A token cannot be limited to one database. GSP
@@ -146,7 +146,7 @@ the player stop uploads.
 
 ## Open questions
 
-- Who has the Cloudflare account and the GitHub App: joonboi, ThePrismSystem, or a GitHub organisation for GSP?
+- Who makes the new Cloudflare account, and who owns the GitHub App: joonboi, or a GitHub organisation for GSP?
 - joonboi decided that uploads come from normal play. Which notice and which switch to stop uploads must the apps
   show? In the EU, an IP address is personal data, also when a service uses it for a short time only.
 - How many sources must agree before GSP publishes a sequence from uploads: two, as here, or three?
